@@ -90,7 +90,7 @@ final class KeyTap {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             typed.reset()
             // Turn it back on only with a live grant; otherwise remove it (not from inside its own callback).
-            if Focus.accessibilityWorks() {
+            if Focus.accessibilityWorks() != false {  // nil: no answer in time, so permission wasn't refused
                 if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             } else {
                 log.notice("tap disabled without permission: removing it")

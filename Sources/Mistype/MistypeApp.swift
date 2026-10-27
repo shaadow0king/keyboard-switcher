@@ -101,7 +101,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private var misses = 0
 
     private func checkPermission() {
-        let granted = Focus.accessibilityWorks()
+        // No answer in time: some app is busy; keep things as they are and ask again in half a second.
+        guard let granted = Focus.accessibilityWorks() else { return }
         misses = granted ? 0 : misses + 1
         if !granted, KeyTap.shared.isRunning { log.notice("permission check failed: removing the tap") }
         let running = granted && KeyTap.shared.start()

@@ -2,17 +2,26 @@ import AppKit
 import ApplicationServices
 
 enum Focus {
-    /// Whether Accessibility is really granted right now. AXIsProcessTrusted() alone isn't enough:
-    /// after Mistype is removed from the Accessibility list while running, it kept answering yes,
-    /// the key tap stayed in place without permission, and the Mac's keyboard input froze (BUG-007).
-    /// A real Accessibility call is refused at once (kAXErrorCannotComplete / APIDisabled).
-    static func accessibilityWorks() -> Bool {
+    /// Whether Accessibility is really granted right now; nil when the answer didn't come in time.
+    /// AXIsProcessTrusted() alone isn't enough: after Mistype is removed from the Accessibility list while running,
+    /// it kept answering yes, the key tap stayed in place without permission, and the Mac's keyboard input froze (BUG-007).
+    /// Without permission a real Accessibility call is refused at once. One that runs out the timeout means the app
+    /// asked is busy, not that permission is gone: treating that as a revoke popped up the permission window.
+    static func accessibilityWorks() -> Bool? {
         guard AXIsProcessTrusted() else { return false }
-        let system = AXUIElementCreateSystemWide()
-        AXUIElementSetMessagingTimeout(system, 0.2)
+        let timeout: Float = 0.2
+        // The Dock answers fast; the focused app may be busy.
+        let target = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first
+            .map { AXUIElementCreateApplication($0.processIdentifier) } ?? AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(target, timeout)
         var value: CFTypeRef?
-        let result = AXUIElementCopyAttributeValue(system, kAXFocusedApplicationAttribute as CFString, &value)
-        return result == .success || result == .noValue
+        let start = Date()
+        let result = AXUIElementCopyAttributeValue(target, kAXRoleAttribute as CFString, &value)
+        if result == .success || result == .noValue { return true }
+        let waited = Date().timeIntervalSince(start)
+        if result == .cannotComplete && waited >= Double(timeout) / 2 { return nil }
+        log.notice("permission check: error \(result.rawValue) after \(Int(waited * 1000)) ms")
+        return false
     }
 
     /// Whether the focused field is a password field. Read through Accessibility, because
