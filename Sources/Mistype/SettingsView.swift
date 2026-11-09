@@ -44,6 +44,10 @@ struct GeneralTab: View {
     var body: some View {
         Form {
             Toggle("Fix the layout automatically as I type", isOn: $prefs.autoSwitch)
+            Toggle(isOn: $prefs.rememberLayout) {
+                Text("Remember the layout in each app")
+                Text("Switching to an app brings back the layout you last used in it, e.g. English in Terminal.")
+            }
             Toggle("Open Mistype when you log in", isOn: Binding(
                 get: { loginStatus == .enabled },
                 set: setLaunchAtLogin

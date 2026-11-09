@@ -90,3 +90,5 @@
 "Free. No subscription. Nothing you type leaves this Mac; Mistype only goes online to check for and download new versions." = "Бесплатно. Без подписки. Ничего из напечатанного не покидает этот Mac: Mistype выходит в интернет, только чтобы проверить и скачать новую версию.";
 "First drag Mistype into the Applications folder and open it from there, then give the permission." = "Сначала перетащите Mistype в папку «Программы» и откройте его оттуда, потом выдайте разрешение.";
 "Check for Updates…" = "Проверить обновления…";
+"Remember the layout in each app" = "Запоминать раскладку для каждого приложения";
+"Switching to an app brings back the layout you last used in it, e.g. English in Terminal." = "При переходе в приложение возвращается раскладка, которой вы пользовались в нём последней, например английская в Терминале.";

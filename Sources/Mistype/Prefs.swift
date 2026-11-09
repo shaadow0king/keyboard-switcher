@@ -95,6 +95,14 @@ final class Prefs: ObservableObject {
     @Published var hotkey: Hotkey {
         didSet { defaults.set(try? JSONEncoder().encode(hotkey), forKey: "convertHotkey") }
     }
+    /// Give each app back the layout it last had when you switch to it.
+    @Published var rememberLayout: Bool {
+        didSet { defaults.set(rememberLayout, forKey: "rememberLayout") }
+    }
+    /// Bundle ID → input source ID last used there. Not @Published: no view shows it.
+    var appLayouts: [String: String] {
+        didSet { defaults.set(appLayouts, forKey: "appLayouts") }
+    }
     /// While true, the next hotkey-worthy key press becomes the hotkey instead of acting.
     @Published var recording = false
     @Published var settingsTab = SettingsTab.general
@@ -108,6 +116,8 @@ final class Prefs: ObservableObject {
 
     private init() {
         autoSwitch = defaults.object(forKey: "autoSwitch") as? Bool ?? true
+        rememberLayout = defaults.bool(forKey: "rememberLayout")
+        appLayouts = defaults.dictionary(forKey: "appLayouts") as? [String: String] ?? [:]
         hotkey = defaults.data(forKey: "convertHotkey").flatMap { try? JSONDecoder().decode(Hotkey.self, from: $0) } ?? .option
         rules = defaults.data(forKey: "rules").flatMap { try? JSONDecoder().decode([Rule].self, from: $0) } ?? []
         exceptions = defaults.data(forKey: "exceptions").flatMap { try? JSONDecoder().decode([AppException].self, from: $0) } ?? []

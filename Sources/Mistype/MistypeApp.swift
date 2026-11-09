@@ -73,6 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     /// "RU" / "EN", or nil for any other layout.
     @Published var layout = Layouts.currentCode()
     private var layoutObserver: NSObjectProtocol?
+    private var appObserver: NSObjectProtocol?
+    /// The app that was frontmost before the current switch; its layout is saved when another app comes forward.
+    private var lastApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
     private var watchdog: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -82,6 +85,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         ) { [weak self] _ in
             self?.layout = Layouts.currentCode()
         }
+        appObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let app = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
+            self?.appActivated(app)
+        }
         _ = Updates.shared  // starts Sparkle's daily check
         checkPermission()
         // Our own window instead of the bare system prompt: it says why, and closes when granted.
@@ -90,6 +99,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         watchdog = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             self?.checkPermission()
         }
+    }
+
+    /// Saves the layout the previous app was left in (still the current one at this moment),
+    /// then gives the new app back its own. Saving here rather than on every layout change avoids
+    /// a late layout notification being filed under the app that just came forward.
+    private func appActivated(_ app: String?) {
+        let prefs = Prefs.shared
+        defer { lastApp = app }
+        guard prefs.rememberLayout, let app, app != lastApp else { return }
+        if let lastApp, let current = Layouts.currentID() { prefs.appLayouts[lastApp] = current }
+        if let saved = prefs.appLayouts[app], saved != Layouts.currentID() { Layouts.select(id: saved) }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

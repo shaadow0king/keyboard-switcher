@@ -292,6 +292,21 @@ enum Layouts {
         return lang.hasPrefix("ru") ? "RU" : lang.hasPrefix("en") ? "EN" : nil
     }
 
+    /// The active input source's ID, e.g. "com.apple.keylayout.US".
+    static func currentID() -> String? {
+        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+              let raw = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else { return nil }
+        return Unmanaged<CFString>.fromOpaque(raw).takeUnretainedValue() as String
+    }
+
+    /// Selects the input source with this ID, if it's still enabled.
+    static func select(id: String) {
+        let filter = [kTISPropertyInputSourceID as String: id] as CFDictionary
+        guard let source = (TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource])?.first
+        else { return }
+        TISSelectInputSource(source)
+    }
+
     /// Selects the first enabled keyboard layout whose main language is `lang`.
     static func select(_ lang: Lang) {
         let filter = [
