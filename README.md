@@ -15,6 +15,7 @@
 - Приложения, где Mistype молчит: Терминал, редакторы кода, игры.
 - Слова, которые никогда не нужно трогать.
 - Поля паролей пропускаются.
+- Запоминает раскладку для каждого приложения: например, английскую в Терминале (включается в настройках).
 - Показывает текущую раскладку (RU / EN) в строке меню. Интерфейс на русском и английском.
 
 ## Установка
@@ -53,7 +54,8 @@ swift test          # тесты
 ---
 
 **English.** Mistype is a free Mac app that fixes text typed in the wrong keyboard layout (Russian ⇄ English) as you
-type, with one key to convert or undo, a list of apps where it stays off, and password fields skipped. What you type
+type, with one key to convert or undo, a list of apps where it stays off, an optional
+per-app layout memory, and password fields skipped. What you type
 never leaves your Mac; it only goes online to check for and install new versions. Requires macOS 15 or later, on Apple Silicon or Intel.
 Open Mistype.dmg, drag Mistype to Applications and open it from there; it's signed and notarized by Apple and asks
 for Accessibility on first open.
