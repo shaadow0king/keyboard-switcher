@@ -4,3 +4,5 @@
 build/
 .sign-identity
 .claude/
+CLAUDE.md
+replica/

@@ -30,3 +30,16 @@ import Testing
     #expect(!rules.hasDuplicate(of: a))  // editing itself
     #expect(rules.block("WORD"))
 }
+
+@Test("punctuation around the word doesn't hide it from a rule", arguments: ["ghbdtn?", "(ghbdtn)", "ghbdtn!", "привет,", "ghbdtn$"])
+func ruleIgnoresPunctuation(typed: String) {
+    #expect(Rule(text: "привет").blocks(typed))
+    #expect(Rule(text: "ghbdtn").blocks(typed))
+}
+
+@Test func ruleKeepsPunctuationKeysThatAreLetters() {
+    #expect(!Rule(text: "kt").blocks("[kt,"))  // хлеб: [ and , are х and б
+    #expect(Rule(text: "хлеб").blocks("[kt,"))
+    #expect(Rule(text: "c++").blocks("c++"))
+    #expect(!Rule(text: "привет").blocks("?!"))
+}

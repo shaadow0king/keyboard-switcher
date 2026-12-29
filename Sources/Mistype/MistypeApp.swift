@@ -56,11 +56,11 @@ struct MenuView: View {
         Button("Check for Updates…") { updates.check() }
             .disabled(!updates.canCheck)
         Button("Settings…") { showSettings() }
+            .keyboardShortcut(",")
         Button("Feedback and Ideas…") {
             prefs.settingsTab = .about
             showSettings()
         }
-        .keyboardShortcut(",")
         Divider()
         Button("Quit Mistype") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

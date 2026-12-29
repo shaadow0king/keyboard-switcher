@@ -23,7 +23,12 @@ public struct Rule: Codable, Identifiable, Equatable, Sendable {
     /// so it's checked against the word and against the word converted to the other layout.
     public func blocks(_ word: String) -> Bool {
         guard enabled, !text.isEmpty else { return false }
-        return [word, Converter.convert(word)].contains { candidate in
+        let converted = Converter.convert(word)
+        // Without the punctuation around the word. A key that types a letter in the other layout stays: `[kt,` is хлеб.
+        let keys = Array(zip(word, converted))
+        let isLetter = { (key: (Character, Character)) in key.0.isLetter || key.1.isLetter }
+        let core = keys.firstIndex(where: isLetter).map { keys[$0...keys.lastIndex(where: isLetter)!] } ?? []
+        return [word, converted, String(core.map(\.0)), String(core.map(\.1))].contains { candidate in
             let a = caseSensitive ? candidate : candidate.lowercased()
             let b = caseSensitive ? text : text.lowercased()
             switch match {
